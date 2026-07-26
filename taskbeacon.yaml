@@ -1,0 +1,15 @@
+id: H000075
+slug: two-step-sequential-decision-task
+title: Two-Step Sequential Decision Task
+acquisition: behavior
+variant: html
+cognitive_domain: [decision-making, reinforcement-learning, goal-directed-control]
+maturity: draft
+version: {release_tag: v0.1.0}
+contracts: {taps: v0.2.0}
+runtime: {profile: web}
+evidence:
+  - https://doi.org/10.1016/j.neuron.2011.02.027
+  - https://doi.org/10.1371/journal.pcbi.1004648
+  - https://doi.org/10.7554/eLife.11305
+maintainer: [TaskBeacon]

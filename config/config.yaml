@@ -1,0 +1,138 @@
+subinfo_fields:
+  - {name: subject_id, type: int, constraints: {min: 101, max: 999, digits: 3}}
+subinfo_mapping:
+  subject_id: Participant ID
+  Participant Information: Participant Information
+  registration_failed: Registration failed
+  registration_successful: Registration successful
+  invalid_input: "Invalid {field}"
+window:
+  size: [1280, 800]
+  units: deg
+  screen: 0
+  bg_color: "#f7f8fa"
+  fullscreen: false
+  monitor_width_cm: 35.5
+  monitor_distance_cm: 57
+task:
+  task_name: Two-Step Sequential Decision Task
+  save_path: ./outputs/web
+  language: English
+  total_blocks: 4
+  total_trials: 251
+  trial_per_block: 63
+  practice_trials: 50
+  scored_blocks: 3
+  trials_per_scored_block: 67
+  conditions: [sequential_decision]
+  key_list: [f, j, space]
+  left_key: f
+  right_key: j
+  seed_mode: same_across_sub
+  delta: 0.0
+  random_seed: 75075
+  common_transition_probability: 0.7
+  rare_transition_probability: 0.3
+  reward_random_walk_sd: 0.025
+  reward_probability_lower: 0.25
+  reward_probability_upper: 0.75
+  initial_reward_probabilities: [0.40, 0.60, 0.60, 0.40]
+  phase_order: [instruction, fixation, stage1_choice, stage2_choice, outcome, iti, practice_summary, block_break, good_bye]
+timing:
+  fixation_duration: 0.5
+  stage1_choice_window: 2.0
+  stage2_choice_window: 2.0
+  outcome_duration: 1.0
+  iti_duration: 1.0
+stimuli:
+  instruction:
+    type: text
+    font: Arial
+    text: "Earn as many coins as possible.\n\nEach trial has two choices. First choose one gold card. It usually leads to one colored state, but sometimes to the other. In that state, choose one of two cards to reveal a coin or zero.\n\nThe transition pattern is stable. Each colored card's chance of paying a coin changes slowly, so keep learning from recent outcomes.\n\nPress F for the left card and J for the right card.\n\nPress SPACE to begin practice."
+    color: "#20252b"
+    height: 0.56
+    wrapWidth: 900
+    pos: [0, 0]
+  fixation: {type: text, font: Arial, text: "+", color: "#20252b", height: 0.75, pos: [0, 0]}
+  card_left: {type: image, image: assets/cards/stage1_a.png, size: [4.2, 4.2], units: deg, pos: [-5, 0]}
+  card_right: {type: image, image: assets/cards/stage1_b.png, size: [4.2, 4.2], units: deg, pos: [5, 0]}
+  stage1_label:
+    type: text
+    font: Arial
+    text: FIRST CHOICE
+    color: "#8a650d"
+    height: 0.58
+    pos: [0, 4.5]
+  state_pink:
+    type: text
+    font: Arial
+    text: PINK STATE
+    color: "#a83269"
+    height: 0.58
+    pos: [0, 4.5]
+  state_blue:
+    type: text
+    font: Arial
+    text: BLUE STATE
+    color: "#226a9f"
+    height: 0.58
+    pos: [0, 4.5]
+  reward_coin: {type: image, image: assets/cards/coin.png, size: [4.2, 4.2], units: deg, pos: [0, 0.6]}
+  unrewarded_zero: {type: text, font: Arial, text: "0", color: "#5d6670", height: 2.8, pos: [0, 0.6]}
+  coin_count:
+    type: text
+    font: Arial
+    text: "Coins: {total_reward}"
+    color: "#20252b"
+    height: 0.56
+    pos: [0, -3.0]
+  feedback_timeout: {type: text, font: Arial, text: TOO SLOW, color: "#956400", height: 0.8, pos: [0, 0]}
+  blank: {type: text, font: Arial, text: "", color: "#20252b", height: 0.5, pos: [0, 0]}
+  practice_summary:
+    type: text
+    font: Arial
+    text: "Practice complete.\n\nThe symbols will now change. The task rules stay the same.\nUse the stable transition pattern and the changing coin outcomes to guide both choices.\n\nPress SPACE to begin the scored trials."
+    color: "#20252b"
+    height: 0.6
+    wrapWidth: 900
+    pos: [0, 0]
+  block_break:
+    type: text
+    font: Arial
+    text: "Block {block_num} of {total_blocks} complete\n\nCoins earned so far: {total_reward}\n\nSPACE starts the next block."
+    color: "#20252b"
+    height: 0.62
+    wrapWidth: 900
+    pos: [0, 0]
+  good_bye:
+    type: text
+    font: Arial
+    text: "Task complete\n\nCoins earned: {total_reward}\nReward rate: {reward_rate}\nCommon-transition rate: {common_rate}\nFirst-choice response rate: {stage1_response}\nCompleted two-step trials: {stage2_completion}\n\nPress SPACE to exit."
+    color: "#20252b"
+    height: 0.54
+    wrapWidth: 900
+    pos: [0, 0]
+triggers:
+  map:
+    experiment_start: 1
+    block_start: 10
+    fixation: 20
+    stage1_choice: 30
+    stage1_left_response: 31
+    stage1_right_response: 32
+    stage1_timeout: 33
+    stage2_pink: 40
+    stage2_blue: 41
+    stage2_left_response: 42
+    stage2_right_response: 43
+    stage2_timeout: 44
+    transition_common: 50
+    transition_rare: 51
+    outcome_rewarded: 60
+    outcome_unrewarded: 61
+    outcome_timeout: 62
+    iti: 70
+    block_end: 90
+    experiment_end: 99
+  driver: {type: browser_event}
+  policy: {strict: false}
