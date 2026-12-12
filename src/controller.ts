@@ -52,7 +52,7 @@ export class TwoStepController {
   ];
 
   private readonly rng: PythonGaussRandom;
-  private readonly mappingSwapped: boolean;
+  readonly mappingSwapped: boolean;
   private readonly commonProbability: number;
   private readonly rewardWalkSd: number;
   private readonly rewardLower: number;
@@ -84,8 +84,9 @@ export class TwoStepController {
     if (
       !(this.commonProbability > 0.5 && this.commonProbability < 1) ||
       !(this.rewardLower > 0 && this.rewardLower < this.rewardUpper && this.rewardUpper < 1) ||
+      !Number.isFinite(this.rewardWalkSd) || this.rewardWalkSd < 0 ||
       initial.length !== 4 ||
-      initial.some((value) => value < this.rewardLower || value > this.rewardUpper)
+      initial.some((value) => !Number.isFinite(value) || value < this.rewardLower || value > this.rewardUpper)
     ) {
       throw new Error("Invalid two-step controller configuration.");
     }

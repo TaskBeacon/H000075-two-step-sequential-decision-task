@@ -42,6 +42,7 @@ function waitScreen(
     trial_index: index,
     condition: id
   });
+  trial.excludeFromReduced();
   const unit = trial.unit(id).addStim(
     values
       ? (_snapshot, runtime) =>
@@ -66,6 +67,8 @@ function controller(
   seed: number,
   mappingSwapped: boolean
 ) {
+  if (Math.abs(Number(settings.common_transition_probability) + Number(settings.rare_transition_probability) - 1) > 1e-9)
+    throw new Error("Transition probabilities must sum to one");
   return new TwoStepController({
     seed,
     mapping_swapped: mappingSwapped,
@@ -100,7 +103,7 @@ function compileTrial(
   return trial.build();
 }
 
-function buildTrials(
+export function buildTrials(
   settings: Settings,
   stimBank: StimBank,
   subjectData: Record<string, string | number>
@@ -168,7 +171,7 @@ function buildTrials(
   trials.push(
     waitScreen(stimBank, "good_bye", "good_bye", 9999, (rows) => {
       const result = summarize(rows);
-      const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+      const percent = (value: number | null) => value === null ? "N/A" : `${(value * 100).toFixed(1)}%`;
       return {
         total_reward: result.total_reward,
         reward_rate: percent(result.reward_rate),

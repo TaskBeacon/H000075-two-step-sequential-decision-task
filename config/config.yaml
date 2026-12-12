@@ -16,7 +16,7 @@ window:
   monitor_distance_cm: 57
 task:
   task_name: Two-Step Sequential Decision Task
-  save_path: ./outputs/web
+  save_path: ./outputs/human
   language: English
   total_blocks: 4
   total_trials: 251
@@ -51,7 +51,7 @@ stimuli:
     text: "Earn as many coins as possible.\n\nEach trial has two choices. First choose one gold card. It usually leads to one colored state, but sometimes to the other. In that state, choose one of two cards to reveal a coin or zero.\n\nThe transition pattern is stable. Each colored card's chance of paying a coin changes slowly, so keep learning from recent outcomes.\n\nPress F for the left card and J for the right card.\n\nPress SPACE to begin practice."
     color: "#20252b"
     height: 0.56
-    wrapWidth: 900
+    wrapWidth: 24
     pos: [0, 0]
   fixation: {type: text, font: Arial, text: "+", color: "#20252b", height: 0.75, pos: [0, 0]}
   card_left: {type: image, image: assets/cards/stage1_a.png, size: [4.2, 4.2], units: deg, pos: [-5, 0]}
@@ -94,7 +94,7 @@ stimuli:
     text: "Practice complete.\n\nThe symbols will now change. The task rules stay the same.\nUse the stable transition pattern and the changing coin outcomes to guide both choices.\n\nPress SPACE to begin the scored trials."
     color: "#20252b"
     height: 0.6
-    wrapWidth: 900
+    wrapWidth: 24
     pos: [0, 0]
   block_break:
     type: text
@@ -102,7 +102,7 @@ stimuli:
     text: "Block {block_num} of {total_blocks} complete\n\nCoins earned so far: {total_reward}\n\nSPACE starts the next block."
     color: "#20252b"
     height: 0.62
-    wrapWidth: 900
+    wrapWidth: 22
     pos: [0, 0]
   good_bye:
     type: text
@@ -110,7 +110,7 @@ stimuli:
     text: "Task complete\n\nCoins earned: {total_reward}\nReward rate: {reward_rate}\nCommon-transition rate: {common_rate}\nFirst-choice response rate: {stage1_response}\nCompleted two-step trials: {stage2_completion}\n\nPress SPACE to exit."
     color: "#20252b"
     height: 0.54
-    wrapWidth: 900
+    wrapWidth: 24
     pos: [0, 0]
 triggers:
   map:
@@ -134,5 +134,5 @@ triggers:
     iti: 70
     block_end: 90
     experiment_end: 99
-  driver: {type: browser_event}
+  driver: {type: mock, print_codes: true}
   policy: {strict: false}

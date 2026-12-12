@@ -11,7 +11,10 @@ reward probabilities, reflecting 0.25-0.75 bounds, coin/zero outcomes,
 timeout semantics, and previous-trial stay-analysis fields. The generated SVG
 and PNG task assets are copied directly from the canonical local task.
 
-The web runtime intentionally replaces the local serial trigger driver with
-browser events. The notify workflow expects
+Browser events and exported codes are software markers. The notify workflow expects
 `TASKBEACON_ORG_DISPATCH_TOKEN` to have access to `TaskBeacon/psyflow-web`
 with Contents read/write permission.
+
+## Audit · 2026-12-13
+
+Only completed decisions contribute to stay cells. The previous completed first-stage action carries across scored blocks and missed trials. A second-stage miss preserves the transition, with missing reward and stay. Every scheduled trial advances the four walks once. Empty cells and dependent indices remain missing. The exports include mapping_swapped, transition_trigger (50 or 51), both stage responses, subject_id and run_mode. Browser exports exclude instructions and breaks. Automated profiles contain 4 practice and 12 scored decisions.

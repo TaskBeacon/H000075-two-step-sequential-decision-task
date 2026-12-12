@@ -54,7 +54,15 @@ export function runTrial(
   let rewardCache: RewardResult | null | undefined;
   let preProbabilities: Record<string, number> | null = null;
 
-  Object.entries({ ...plan, phase: "sequential_decision" }).forEach(
+  Object.entries({
+    ...plan, phase: "sequential_decision", subject_id: settings.subject_id,
+    run_mode: settings.preview_mode === "demo" ? "demo" : "human",
+    block_idx: plan.is_practice ? -1 : Number(String(trial.block_id).split("_")[1]) - 1,
+    mapping_swapped: controller.mappingSwapped,
+    stage1_left_action: plan.first_order[0], stage1_right_action: plan.first_order[1],
+    pink_left_action: plan.pink_order[0], pink_right_action: plan.pink_order[1],
+    blue_left_action: plan.blue_order[0], blue_right_action: plan.blue_order[1]
+  }).forEach(
     ([key, value]) => trial.setTrialState(key, value)
   );
 
@@ -154,6 +162,13 @@ export function runTrial(
       timeout_trigger: triggers.stage1_timeout,
       terminate_on_response: true
     })
+    .set_state({
+      response_trigger: (s: TrialSnapshot) => {
+        const key = responseOf(s, "stage1_choice");
+        return key === leftKey ? triggers.stage1_left_response : key === rightKey ? triggers.stage1_right_response : null;
+      },
+      timeout_trigger: (s: TrialSnapshot) => s.units.stage1_choice.timeout_triggered ? triggers.stage1_timeout : null
+    })
     .to_dict();
 
   const transitionMarker = trial.unit("transition_event");
@@ -234,6 +249,13 @@ export function runTrial(
       timeout_trigger: triggers.stage2_timeout,
       terminate_on_response: true
     })
+    .set_state({
+      response_trigger: (s: TrialSnapshot) => {
+        const key = responseOf(s, "stage2_choice");
+        return key === leftKey ? triggers.stage2_left_response : key === rightKey ? triggers.stage2_right_response : null;
+      },
+      timeout_trigger: (s: TrialSnapshot) => s.units.stage2_choice.timeout_triggered ? triggers.stage2_timeout : null
+    })
     .to_dict();
 
   const outcomeDuration = duration(settings, "outcome_duration", 1);
@@ -299,7 +321,7 @@ export function runTrial(
     const stage2Key = responseOf(snapshot, "stage2_choice");
     const secondAction = secondActionFor(snapshot);
     const reward = rewardFor(snapshot);
-    const stay = firstAction ? controller.stayContext(firstAction) : null;
+    const stay = firstAction && reward ? controller.stayContext(firstAction) : null;
     const stage1Side =
       stage1Key === null ? "" : stage1Key === leftKey ? "left" : "right";
     const stage2Side =
@@ -308,16 +330,18 @@ export function runTrial(
     helpers.setTrialState("stage1_key", stage1Key ?? "");
     helpers.setTrialState("stage1_side", stage1Side);
     helpers.setTrialState("stage1_action", firstAction ?? "");
-    helpers.setTrialState("stage1_rt", snapshot.units.stage1_choice?.rt ?? null);
+    helpers.setTrialState("stage1_rt", firstAction ? snapshot.units.stage1_choice?.rt ?? null : null);
     helpers.setTrialState("stage1_timeout", firstAction === null);
     helpers.setTrialState("second_state", transition?.second_state ?? "");
     helpers.setTrialState("transition_type", transition?.transition_type ?? "");
     helpers.setTrialState("transition_common", transition?.common ?? null);
+    helpers.setTrialState("transition_trigger", transition
+      ? (transition.common ? triggers.transition_common : triggers.transition_rare) : null);
     helpers.setTrialState("transition_draw", transition?.draw ?? null);
     helpers.setTrialState("stage2_key", stage2Key ?? "");
     helpers.setTrialState("stage2_side", stage2Side);
     helpers.setTrialState("stage2_action", secondAction ?? "");
-    helpers.setTrialState("stage2_rt", snapshot.units.stage2_choice?.rt ?? null);
+    helpers.setTrialState("stage2_rt", secondAction ? snapshot.units.stage2_choice?.rt ?? null : null);
     helpers.setTrialState(
       "stage2_timeout",
       firstAction !== null && secondAction === null

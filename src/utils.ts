@@ -53,24 +53,25 @@ export function makePlans(options: {
   return plans;
 }
 
-function mean(rows: ReducedTrialRow[], field: string): number {
+function mean(rows: ReducedTrialRow[], field: string): number | null {
   const values = rows
+    .filter(row => row[field] != null && row[field] !== "")
     .map((row) => Number(row[field]))
     .filter((value) => Number.isFinite(value));
   return values.length
     ? values.reduce((sum, value) => sum + value, 0) / values.length
-    : 0;
+    : null;
 }
 
 export function summarize(rows: ReducedTrialRow[]) {
-  const scored = rows.filter((row) => row.is_practice !== true);
+  const scored = rows.filter((row) => row.is_practice === false);
   const completed = scored.filter(
     (row) => row.rewarded === true || row.rewarded === false
   );
   const transitions = scored.filter(
     (row) => row.transition_type === "common" || row.transition_type === "rare"
   );
-  const cells: Record<string, number> = {};
+  const cells: Record<string, number | null> = {};
   for (const [transitionCode, transitionType] of [
     ["C", "common"],
     ["R", "rare"]
@@ -79,7 +80,7 @@ export function summarize(rows: ReducedTrialRow[]) {
       ["R", true],
       ["U", false]
     ] as const) {
-      const items = scored.filter(
+      const items = completed.filter(
         (row) =>
           row.previous_transition_type === transitionType &&
           row.previous_rewarded === rewarded &&
@@ -87,30 +88,31 @@ export function summarize(rows: ReducedTrialRow[]) {
       );
       cells[`stay_${transitionCode}${rewardCode}`] = items.length
         ? items.filter((row) => row.stay === true).length / items.length
-        : 0;
+        : null;
     }
   }
   const cr = cells.stay_CR;
   const cu = cells.stay_CU;
   const rr = cells.stay_RR;
   const ru = cells.stay_RU;
+  const full = cr !== null && cu !== null && rr !== null && ru !== null;
   return {
     stage1_response_rate: scored.length
       ? scored.filter((row) => row.stage1_timeout !== true).length / scored.length
-      : 0,
-    stage2_completion_rate: scored.length ? completed.length / scored.length : 0,
+      : null,
+    stage2_completion_rate: scored.length ? completed.length / scored.length : null,
     common_transition_rate: transitions.length
       ? transitions.filter((row) => row.transition_type === "common").length /
         transitions.length
-      : 0,
+      : null,
     reward_rate: completed.length
       ? completed.filter((row) => row.rewarded === true).length / completed.length
-      : 0,
+      : null,
     stage1_rt: mean(scored, "stage1_rt"),
     stage2_rt: mean(completed, "stage2_rt"),
     total_reward: completed.filter((row) => row.rewarded === true).length,
     ...cells,
-    model_based_index: cr - cu - rr + ru,
-    model_free_index: (cr + rr) / 2 - (cu + ru) / 2
+    model_based_index: full ? cr - cu - rr + ru : null,
+    model_free_index: full ? (cr + rr) / 2 - (cu + ru) / 2 : null
   };
 }
